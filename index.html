@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SweetDevs Unity Hub</title>
+  <meta name="description" content="A creative community hub for Unity developers, creators, and modders to showcase builds, share templates, and collaborate together." />
+
+  <!-- Inline SVG Favicon (Purple & Pink Hexagonal Crystal Emblem) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='sd' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23a855f7'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23120622'/%3E%3Cpolygon points='32,10 51,21 51,43 32,54 13,43 13,21' fill='none' stroke='url(%23sd)' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='8' fill='url(%23sd)'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            plum: {
+              950: '#0b0416',
+              900: '#1b0930',
+              800: '#290f42',
+            },
+            sweetPink: {
+              400: '#ff7eb6',
+              500: '#ff4da6',
+              600: '#ec4899',
+            },
+            sweetViolet: {
+              400: '#c084fc',
+              500: '#a855f7',
+              700: '#7e22ce',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       BASE NIGHT SKY GRADIENT & SMOOTH SCROLLING
+       ===================================================================== */
+    html {
+      scroll-behavior: smooth;
+      background-color: #0b0416;
+      color: #f8f2ff;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: radial-gradient(circle at 50% 18%, #290f42 0%, #1b0930 48%, #0b0416 100%);
+      background-attachment: fixed;
+    }
+
+    /* Custom Purple-Pink Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0416;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #7e22ce, #ec4899);
+      border-radius: 9999px;
+    }
+
+    /* Fixed Full-Viewport Starfield & Comet Canvas */
+    #night-sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Soft Ambient Nebula Orbs (Static soft glow, zero harsh flashing) */
+    .nebula-orb-pink {
+      background: radial-gradient(circle, rgba(255, 77, 166, 0.16) 0%, rgba(255, 126, 182, 0.04) 45%, transparent 72%);
+    }
+    .nebula-orb-violet {
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.2) 0%, rgba(126, 34, 206, 0.06) 48%, transparent 74%);
+    }
+
+    /* Hero Title Gradient & Soft Glow */
+    .hero-title-gradient {
+      background: linear-gradient(135deg, #ffffff 0%, #f5d0fe 42%, #ff7eb6 78%, #c084fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 10px 42px rgba(236, 72, 153, 0.28);
+    }
+
+    /* Dark Frosted Glass Card Surface */
+    .glass-card {
+      background: rgba(24, 10, 42, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(236, 72, 153, 0.28);
+      box-shadow: 0 22px 50px -15px rgba(7, 2, 16, 0.8),
+                  inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 126, 182, 0.48);
+      box-shadow: 0 28px 60px -15px rgba(168, 85, 247, 0.25),
+                  0 0 28px -6px rgba(236, 72, 153, 0.22),
+                  inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* Primary Discord & Action Pill Glow */
+    .btn-sweet-gradient {
+      background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+      box-shadow: 0 10px 30px -6px rgba(236, 72, 153, 0.5),
+                  0 4px 16px -4px rgba(168, 85, 247, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-sweet-gradient:hover {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 38px -6px rgba(236, 72, 153, 0.65),
+                  0 6px 20px -4px rgba(168, 85, 247, 0.55);
+    }
+
+    .btn-sweet-gradient:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-pink-500 selection:text-white relative">
+
+  <!-- =====================================================================
+       FIXED FULL-SCREEN PURPLE & PINK NIGHT SKY CANVAS (Stars + Smooth Comets)
+       ===================================================================== -->
+  <canvas id="night-sky-canvas" aria-hidden="true"></canvas>
+
+  <!-- Soft Ambient Nebula Glows -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+    <div class="nebula-orb-violet absolute -top-32 left-1/4 w-[580px] h-[580px] rounded-full"></div>
+    <div class="nebula-orb-pink absolute top-1/3 -right-24 w-[520px] h-[520px] rounded-full"></div>
+    <div class="nebula-orb-pink absolute -bottom-36 left-10 w-[460px] h-[460px] rounded-full"></div>
+  </div>
+
+  <!-- =====================================================================
+       1. FULL-VIEWPORT CENTERED HERO SECTION (100vh)
+       ===================================================================== -->
+  <header id="top" class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 text-center">
+    <div class="max-w-3xl mx-auto flex flex-col items-center">
+      
+      <!-- Top Uppercase Tracked Eyebrow -->
+      <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.28em] text-pink-300/90 mb-4">
+        A PLACE TO CREATE, SHARE &amp; CONNECT
+      </p>
+
+      <!-- Main Gradient-Accented Display Title -->
+      <h1 class="hero-title-gradient text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[1.08] mb-5">
+        SweetDevs Unity Hub
+      </h1>
+
+      <!-- Clean Two-Line Subtitle -->
+      <p class="text-sm sm:text-base md:text-lg text-purple-100/80 max-w-2xl leading-relaxed mb-8">
+        A creative community hub for Unity developers, creators, and modders<br class="hidden sm:inline" />
+        to showcase builds, share templates, and collaborate together.
+      </p>
+
+      <!-- Primary Pill-Shaped Gradient Button: Join the Discord -->
+      <a
+        id="hero-discord-btn"
+        href="https://discord.gg/M7nZTed4q"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-sweet-gradient inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full text-sm sm:text-base font-bold text-white tracking-wide mb-8"
+      >
+        <!-- Inline Discord Emblem SVG -->
+        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+        </svg>
+        <span>Join the Discord</span>
+      </a>
+
+      <!-- Horizontal Navigation Links -->
+      <nav aria-label="Primary Sections" class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs font-semibold uppercase tracking-[0.22em] text-purple-200/75 mb-5">
+        <a href="#projects" class="hover:text-pink-300 transition-colors py-1">PROJECTS</a>
+        <span class="text-pink-400/60" aria-hidden="true">•</span>
+        <a href="#community" class="hover:text-pink-300 transition-colors py-1">COMMUNITY</a>
+        <span class="text-pink-400/60" aria-hidden="true">•</span>
+        <a href="#templates" class="hover:text-pink-300 transition-colors py-1">TEMPLATES</a>
+      </nav>
+
+      <!-- Subtle Bottom Hero Label -->
+      <p class="text-[11px] font-mono uppercase tracking-[0.25em] text-purple-300/45">
+        2026 SWEETDEVS
+      </p>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTENT SECTIONS
+       ===================================================================== -->
+  <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 space-y-24">
+
+    <!-- ===================================================================
+         2. PROJECTS SECTION (#projects) — FEATURED PROJECT ONLY
+         =================================================================== -->
+    <section id="projects" class="scroll-mt-12 space-y-8">
+      <div class="text-center space-y-2">
+        <span class="inline-block text-[11px] font-mono uppercase tracking-[0.25em] text-pink-400">
+          FEATURED RELEASES
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          Unity Projects &amp; Builds
+        </h2>
+        <p class="text-sm text-purple-200/70 max-w-xl mx-auto">
+          Verified community releases and playable Unity builds curated by SweetDevs.
+        </p>
+      </div>
+
+      <!-- Dynamic Projects Container (Populated solely from PROJECTS array) -->
+      <div id="projects-container" class="max-w-2xl mx-auto grid grid-cols-1 gap-6">
+        <!-- Gilla-Old-Upd rendered cleanly via JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3. COMMUNITY SECTION (#community)
+         =================================================================== -->
+    <section id="community" class="scroll-mt-12 space-y-8">
+      <div class="text-center space-y-2">
+        <span class="inline-block text-[11px] font-mono uppercase tracking-[0.25em] text-purple-300">
+          CONNECT &amp; COLLABORATE
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          SweetDevs Community
+        </h2>
+      </div>
+
+      <div class="glass-card rounded-3xl p-6 sm:p-10 max-w-3xl mx-auto text-center space-y-6">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-purple-600/30 to-pink-500/30 border border-pink-400/30 flex items-center justify-center text-pink-300 shadow-lg shadow-pink-500/15">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+          </svg>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-xl sm:text-2xl font-bold text-white">
+            Build, Troubleshoot &amp; Showcase Together
+          </h3>
+          <p class="text-sm sm:text-base text-purple-100/75 max-w-xl mx-auto leading-relaxed">
+            Join creators on the official <span class="text-pink-300 font-semibold">SweetDevs</span> Discord server to share Unity builds, get live support with Unity <code class="font-mono text-xs bg-white/10 text-pink-200 px-1.5 py-0.5 rounded">6000.x</code> projects, test early releases, and collaborate on new ideas.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <a
+            href="https://discord.gg/M7nZTed4q"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-sweet-gradient inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white"
+          >
+            <span>Open Discord Server</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </a>
+
+          <button
+            id="copy-discord-btn"
+            type="button"
+            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-white/5 hover:bg-pink-500/15 text-purple-100 border border-pink-400/25 hover:border-pink-400/50 transition-all active:scale-95"
+          >
+            <svg class="w-4 h-4 text-pink-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="copy-discord-label">Copy Invite Link</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         4. TEMPLATES SECTION (#templates)
+         =================================================================== -->
+    <section id="templates" class="scroll-mt-12 space-y-8">
+      <div class="text-center space-y-2">
+        <span class="inline-block text-[11px] font-mono uppercase tracking-[0.25em] text-pink-400">
+          CREATOR TOOLKIT
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          Templates &amp; Creator Resources
+        </h2>
+        <p class="text-sm text-purple-200/70 max-w-xl mx-auto">
+          Clean starting foundations and community workflows built for modern Unity releases.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Resource Card 1 -->
+        <article class="glass-card rounded-2xl p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center text-purple-300">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-white">Unity 6000.2+ Base Setup</h3>
+            <p class="text-sm text-purple-100/70 leading-relaxed">
+              Pre-configured input, URP rendering presets, and clean project folder hierarchies tailored for Unity <span class="font-mono text-pink-300">6000.2.12</span> builds.
+            </p>
+          </div>
+          <div class="pt-2">
+            <span class="inline-block font-mono text-[11px] px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-200 border border-purple-400/20">
+              UNITY 6000.2.12 READY
+            </span>
+          </div>
+        </article>
+
+        <!-- Resource Card 2 -->
+        <article class="glass-card rounded-2xl p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-pink-500/20 border border-pink-400/30 flex items-center justify-center text-pink-300">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-white">Modular Mechanics &amp; Prefabs</h3>
+            <p class="text-sm text-purple-100/70 leading-relaxed">
+              Drop-in player controllers, physics rigs, UI overlays, and reusable prefabs designed to drop straight into your scene without conflicts.
+            </p>
+          </div>
+          <div class="pt-2">
+            <span class="inline-block font-mono text-[11px] px-2.5 py-1 rounded-lg bg-pink-500/15 text-pink-200 border border-pink-400/20">
+              PLUG &amp; PLAY PREFABS
+            </span>
+          </div>
+        </article>
+
+        <!-- Resource Card 3 -->
+        <article class="glass-card rounded-2xl p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-fuchsia-500/20 border border-fuchsia-400/30 flex items-center justify-center text-fuchsia-300">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-white">Community Drops on Discord</h3>
+            <p class="text-sm text-purple-100/70 leading-relaxed">
+              Access exclusive project archives, live build updates, and creator channels directly inside the SweetDevs Discord community.
+            </p>
+          </div>
+          <div class="pt-2">
+            <a href="https://discord.gg/M7nZTed4q" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-pink-500/20 text-pink-200 border border-pink-400/25 transition-colors">
+              <span>JOIN DISCORD FOR DROPS →</span>
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       5. MINIMAL COHESIVE GLASSMORPHIC FOOTER
+       ===================================================================== -->
+  <footer class="relative z-10 border-t border-pink-400/15 bg-[#0b0416]/75 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-purple-200/65">
+      <div class="font-mono tracking-wider">
+        2026 SWEETDEVS <span class="text-pink-400 mx-1">•</span> SweetDevs Unity Hub
+      </div>
+      <nav aria-label="Footer Links" class="flex items-center gap-5 font-medium">
+        <a href="#top" class="hover:text-pink-300 transition-colors">Top</a>
+        <a href="#projects" class="hover:text-pink-300 transition-colors">Projects</a>
+        <a href="#community" class="hover:text-pink-300 transition-colors">Community</a>
+        <a href="https://discord.gg/M7nZTed4q" target="_blank" rel="noopener noreferrer" class="text-pink-300 hover:text-pink-200 transition-colors">Discord</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC: PROJECTS DATA, CLIPBOARD & NIGHT SKY CANVAS
+       ===================================================================== -->
+  <script>
+    /**
+     * 1. FEATURED UNITY PROJECTS CONFIGURATION
+     */
+    const DISCORD_INVITE_URL = 'https://discord.gg/M7nZTed4q';
+
+    const PROJECTS = [
+      {
+        id: 'gilla-old-upd',
+        badge: 'TITLE MADE BY IRIS',
+        title: 'Gilla-Old-Upd',
+        status: '🟢 Working',
+        credits: '@Iris',
+        includes: 'Everything Is Working!',
+        unityVersion: '6000.2.12',
+        driveUrl: 'https://drive.google.com/file/d/10xP5s1EtxyE3xA2w7BuqPvRgJ58-Oz3W/view?usp=sharing'
+      }
+
+];
+    
+    {
+  banner: "TITLE MADE BY SWEETDEVS",
+  title: "New-Unity-Project",
+  status: "🟢 Working",
+  credits: "@CreatorName",
+  includes: "Everything Is Working!",
+  unityVersion: "6000.2.12",
+  link: "https://drive.google.com/file/d/YOUR_FILE_ID/view"
+}
+
+    /**
+     * 2. RELIABLE CLIPBOARD COPY HELPER (Supports iFrame & Standard Contexts)
+     */
+    function copyTextToClipboard(text, buttonLabelEl, defaultLabel) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      textarea.style.pointerEvents = 'none';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (err) {
+        copied = false;
+      }
+      document.body.removeChild(textarea);
+
+      if (buttonLabelEl) {
+        buttonLabelEl.textContent = copied ? 'Copied!' : 'Copy Failed';
+        setTimeout(() => {
+          buttonLabelEl.textContent = defaultLabel;
+        }, 2000);
+      }
+    }
+
+    /**
+     * 3. RENDER FEATURED PROJECTS (No "Add More Unity Projects" snippet card)
+     */
+    function renderProjects() {
+      const container = document.getElementById('projects-container');
+      if (!container) return;
+
+      container.innerHTML = '';
+
+      PROJECTS.forEach((project) => {
+        const card = document.createElement('article');
+        card.className = 'glass-card rounded-3xl p-6 sm:p-8 flex flex-col gap-6';
+
+        card.innerHTML = `
+          <!-- Card Header: Top Creator Badge & Title -->
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-semibold uppercase tracking-wider bg-gradient-to-r from-purple-500/25 to-pink-500/25 text-pink-200 border border-pink-400/35">
+                ✦ ${project.badge}
+              </span>
+              <h3 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                ${project.title}
+              </h3>
+            </div>
+
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+              ${project.status}
+            </span>
+          </div>
+
+          <!-- Metadata Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-[#110622]/80 border border-purple-400/15 px-4 py-3 flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-purple-200/65">Credits</span>
+              <span class="font-mono text-xs sm:text-sm font-semibold text-pink-300">${project.credits}</span>
+            </div>
+
+            <div class="rounded-2xl bg-[#110622]/80 border border-purple-400/15 px-4 py-3 flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-purple-200/65">Unity Version</span>
+              <span class="font-mono text-xs sm:text-sm font-semibold text-purple-200">${project.unityVersion}</span>
+            </div>
+
+            <div class="sm:col-span-2 rounded-2xl bg-[#110622]/80 border border-purple-400/15 px-4 py-3 flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-purple-200/65">Includes</span>
+              <span class="text-xs sm:text-sm font-semibold text-white">${project.includes}</span>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <a
+              href="${project.driveUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-sweet-gradient flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-bold text-white text-center"
+            >
+              <span>🔗 Open Project Link</span>
+            </a>
+
+            <button
+              type="button"
+              data-copy-drive="${project.driveUrl}"
+              class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold bg-white/5 hover:bg-pink-500/15 text-purple-100 border border-pink-400/25 hover:border-pink-400/50 transition-all active:scale-95"
+            >
+              <svg class="w-4 h-4 text-pink-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span class="copy-drive-label">Copy Drive Link</span>
+            </button>
+          </div>
+        `;
+
+        const copyBtn = card.querySelector('[data-copy-drive]');
+        const copyLabel = card.querySelector('.copy-drive-label');
+        copyBtn.addEventListener('click', () => {
+          copyTextToClipboard(project.driveUrl, copyLabel, 'Copy Drive Link');
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    /**
+     * 4. PURPLE & PINK NIGHT SKY ANIMATION (Twinkling Stars, Smooth Comet Arcs & Cursor Sparkles)
+     * Strictly smooth curved comet arcs — ZERO lightning bolts or harsh flashes.
+     */
+    function initNightSky() {
+      const canvas = document.getElementById('night-sky-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+
+      const stars = [];
+      const comets = [];
+      const cursorSparkles = [];
+      let nextCometTimer = 0.6; // Spawn first graceful comet shortly after load
+
+      const STAR_PALETTE = [
+        '255, 255, 255',   // Soft white
+        '255, 192, 228',   // Pastel pink
+        '233, 213, 255',   // Lavender
+        '255, 126, 182'    // Sweet pink
+      ];
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Populate responsive starfield
+        const starCount = Math.min(180, Math.max(85, Math.floor((width * height) / 9500)));
+        stars.length = 0;
+        for (let i = 0; i < starCount; i++) {
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            radius: 0.6 + Math.random() * 1.5,
+            baseAlpha: 0.25 + Math.random() * 0.6,
+            twinkleSpeed: 0.8 + Math.random() * 2.2,
+            phase: Math.random() * Math.PI * 2,
+            rgb: STAR_PALETTE[Math.floor(Math.random() * STAR_PALETTE.length)]
+          });
+        }
+      }
+
+      /**
+       * Spawns a smooth, graceful quadratic Bezier shooting comet arc.
+       */
+      function spawnSmoothComet() {
+        const fromLeft = Math.random() > 0.35;
+        const startX = fromLeft ? -40 + Math.random() * (width * 0.45) : width * 0.55 + Math.random() * (width * 0.5);
+        const startY = -30 + Math.random() * (height * 0.35);
+
+        const endX = fromLeft
+          ? width * (0.55 + Math.random() * 0.55)
+          : width * (0.05 + Math.random() * 0.45);
+        const endY = height * (0.45 + Math.random() * 0.5);
+
+        // Control point curves smoothly downward/outward for a gentle celestial arc
+        const ctrlX = (startX + endX) * 0.5 + (fromLeft ? 80 : -80);
+        const ctrlY = Math.min(startY, endY) + height * (0.18 + Math.random() * 0.2);
+
+        comets.push({
+          t: 0,
+          duration: 2.2 + Math.random() * 1.0,
+          startX, startY,
+          ctrlX, ctrlY,
+          endX, endY,
+          trail: [],
+          maxTrail: 36,
+          isPinkHead: Math.random() > 0.4
+        });
+      }
+
+      function addCursorSparkle(x, y) {
+        if (cursorSparkles.length > 55) cursorSparkles.shift();
+        cursorSparkles.push({
+          x: x + (Math.random() - 0.5) * 6,
+          y: y + (Math.random() - 0.5) * 6,
+          vx: (Math.random() - 0.5) * 18,
+          vy: -8 - Math.random() * 18,
+          size: 1.5 + Math.random() * 2.2,
+          life: 1.0,
+          decay: 1.35 + Math.random() * 0.6,
+          isPink: Math.random() > 0.45
+        });
+      }
+
+      window.addEventListener('mousemove', (e) => {
+        addCursorSparkle(e.clientX, e.clientY);
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length > 0) {
+          addCursorSparkle(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      let lastTimestamp = performance.now();
+
+      function animate(now) {
+        const dt = Math.min((now - lastTimestamp) / 1000, 0.05);
+        lastTimestamp = now;
+        const elapsed = now / 1000;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // 1. Render Gently Twinkling Stars
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const twinkle = Math.sin(elapsed * s.twinkleSpeed + s.phase) * 0.28;
+          const alpha = Math.max(0.08, Math.min(0.95, s.baseAlpha + twinkle));
+
+          ctx.fillStyle = `rgba(${s.rgb}, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2. Update & Render Smooth Shooting Comet Arcs
+        nextCometTimer -= dt;
+        if (nextCometTimer <= 0) {
+          spawnSmoothComet();
+          nextCometTimer = 2.6 + Math.random() * 2.8;
+        }
+
+        for (let i = comets.length - 1; i >= 0; i--) {
+          const c = comets[i];
+          c.t += dt / c.duration;
+
+          // Ease-in-out sine progression along the smooth quadratic Bezier curve
+          const easeT = c.t < 1 ? -(Math.cos(Math.PI * c.t) - 1) / 2 : 1;
+          const invT = 1 - easeT;
+
+          const x = invT * invT * c.startX + 2 * invT * easeT * c.ctrlX + easeT * easeT * c.endX;
+          const y = invT * invT * c.startY + 2 * invT * easeT * c.ctrlY + easeT * easeT * c.endY;
+
+          if (c.t <= 1) {
+            c.trail.push({ x, y });
+          } else if (c.trail.length > 0) {
+            c.trail.shift();
+          }
+
+          if (c.trail.length > c.maxTrail) {
+            c.trail.shift();
+          }
+
+          if (c.trail.length > 1) {
+            ctx.lineCap = 'round';
+            for (let j = 1; j < c.trail.length; j++) {
+              const p0 = c.trail[j - 1];
+              const p1 = c.trail[j];
+              const ratio = j / c.trail.length;
+
+              ctx.strokeStyle = c.isPinkHead
+                ? `rgba(255, 126, 182, ${(ratio * 0.65).toFixed(3)})`
+                : `rgba(192, 132, 252, ${(ratio * 0.65).toFixed(3)})`;
+              ctx.lineWidth = ratio * 2.8;
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y);
+              ctx.lineTo(p1.x, p1.y);
+              ctx.stroke();
+            }
+
+            // Soft Glowing Comet Head
+            const head = c.trail[c.trail.length - 1];
+            const headAlpha = c.t <= 1 ? 0.95 : Math.max(0, 1 - (c.t - 1) * 4);
+            const halo = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, 12);
+            halo.addColorStop(0, `rgba(255, 245, 252, ${headAlpha})`);
+            halo.addColorStop(0.45, `rgba(255, 77, 166, ${(headAlpha * 0.55).toFixed(3)})`);
+            halo.addColorStop(1, 'rgba(168, 85, 247, 0)');
+
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(head.x, head.y, 12, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (c.t > 1 && c.trail.length <= 1) {
+            comets.splice(i, 1);
+          }
+        }
+
+        // 3. Update & Render Subtle Interactive Purple-Pink Cursor Sparkles
+        for (let i = cursorSparkles.length - 1; i >= 0; i--) {
+          const sp = cursorSparkles[i];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.life -= sp.decay * dt;
+
+          if (sp.life <= 0) {
+            cursorSparkles.splice(i, 1);
+            continue;
+          }
+
+          const alpha = sp.life * 0.75;
+          ctx.fillStyle = sp.isPink
+            ? `rgba(255, 126, 182, ${alpha.toFixed(3)})`
+            : `rgba(192, 132, 252, ${alpha.toFixed(3)})`;
+
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.size * sp.life, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    /**
+     * 5. INITIALIZE PAGE ON LOAD
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderProjects();
+
+      const copyDiscordBtn = document.getElementById('copy-discord-btn');
+      const copyDiscordLabel = document.getElementById('copy-discord-label');
+      if (copyDiscordBtn && copyDiscordLabel) {
+        copyDiscordBtn.addEventListener('click', () => {
+          copyTextToClipboard(DISCORD_INVITE_URL, copyDiscordLabel, 'Copy Invite Link');
+        });
+      }
+    });
+
+    window.addEventListener('load', () => {
+      initNightSky();
+    });
+  </script>
+</body>
+</html>
