@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SweetDevs Unity Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #090312;
+      --bg-mid: #170729;
+      --bg-plum: #260c3d;
+      --pink: #f472b6;
+      --pink-bright: #ec4899;
+      --purple: #a855f7;
+      --purple-soft: #c084fc;
+      --text-main: #fdf4ff;
+      --text-muted: #d8b4fe;
+      --text-dim: #a78bfa;
+      --card-bg: rgba(24, 9, 43, 0.62);
+      --card-border: rgba(236, 72, 153, 0.24);
+      --card-border-hover: rgba(244, 114, 182, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-mid) 52%, var(--bg-plum) 100%);
+      position: relative;
+    }
+
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+    }
+
+    .glow-pink {
+      width: 460px;
+      height: 460px;
+      top: -110px;
+      right: -80px;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.45), transparent 70%);
+    }
+
+    .glow-purple {
+      width: 520px;
+      height: 520px;
+      bottom: -140px;
+      left: -100px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.45), transparent 70%);
+    }
+
+    main, footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--pink);
+      margin-bottom: 1.15rem;
+      text-shadow: 0 0 18px rgba(244, 114, 182, 0.45);
+    }
+
+    .hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.6rem, 6.8vw, 5.1rem);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 10%, #f5d0fe 48%, #f472b6 88%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 8px 32px rgba(217, 70, 239, 0.28));
+      margin-bottom: 1.35rem;
+    }
+
+    .hero-subtitle {
+      max-width: 610px;
+      font-size: clamp(1rem, 2vw, 1.16rem);
+      line-height: 1.68;
+      color: var(--text-muted);
+      margin-bottom: 2.25rem;
+    }
+
+    .discord-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.95rem 2rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #ffffff;
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--purple) 0%, var(--pink-bright) 100%);
+      box-shadow: 0 10px 30px rgba(236, 72, 153, 0.36), 0 0 0 1px rgba(255, 255, 255, 0.16) inset;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+    }
+
+    .discord-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 16px 38px rgba(236, 72, 153, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.28) inset;
+      filter: brightness(1.06);
+    }
+
+    .discord-btn svg {
+      width: 21px;
+      height: 21px;
+      fill: currentColor;
+    }
+
+    .hero-nav {
+      margin-top: 2.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      letter-spacing: 0.18em;
+    }
+
+    .hero-nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 0.3rem 0.5rem;
+      transition: color 0.2s ease, text-shadow 0.2s ease;
+    }
+
+    .hero-nav a:hover {
+      color: #ffffff;
+      text-shadow: 0 0 14px rgba(244, 114, 182, 0.8);
+    }
+
+    .hero-nav span {
+      color: var(--pink);
+      opacity: 0.75;
+    }
+
+    .year-badge {
+      margin-top: 1.35rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.22em;
+      color: var(--text-dim);
+      opacity: 0.85;
+    }
+
+    /* Content Sections */
+    .section {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 5.5rem 1.5rem;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .section-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--pink);
+      margin-bottom: 0.6rem;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #ffffff 20%, #f0abfc 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Project Grid & Card */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.75rem;
+      justify-items: center;
+    }
+
+    .project-card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 2.1rem;
+      box-shadow: 0 20px 50px rgba(8, 2, 18, 0.65);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--card-border-hover);
+      box-shadow: 0 26px 60px rgba(236, 72, 153, 0.2);
+    }
+
+    .project-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .project-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .project-tagline {
+      margin-top: 0.35rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--pink);
+      text-transform: uppercase;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.9rem;
+      margin: 1.4rem 0 1.75rem;
+    }
+
+    .meta-box {
+      background: rgba(13, 5, 26, 0.65);
+      border: 1px solid rgba(192, 132, 252, 0.18);
+      border-radius: 14px;
+      padding: 0.95rem 1.1rem;
+    }
+
+    .meta-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      margin-bottom: 0.35rem;
+    }
+
+    .meta-value {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .project-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    .btn-primary, .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.85rem 1.4rem;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple) 0%, var(--pink-bright) 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.32);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(236, 72, 153, 0.48);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border: 1px solid rgba(244, 114, 182, 0.32);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(244, 114, 182, 0.14);
+      transform: translateY(-2px);
+    }
+
+    /* Info Cards (Community & Templates) */
+    .cards-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .info-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 1.85rem;
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+
+    .info-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--card-border-hover);
+    }
+
+    .info-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.3rem;
+      margin-bottom: 0.65rem;
+      color: #ffffff;
+    }
+
+    .info-card p {
+      color: var(--text-muted);
+      line-height: 1.65;
+      font-size: 0.96rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(244, 114, 182, 0.28);
+      color: #f5d0fe;
+    }
+
+    footer {
+      text-align: center;
+      padding: 3rem 1.5rem 4rem;
+      border-top: 1px solid rgba(244, 114, 182, 0.15);
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sky-canvas"></canvas>
+  <div class="ambient-glow glow-pink"></div>
+  <div class="ambient-glow glow-purple"></div>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="eyebrow">A PLACE TO CREATE, SHARE &amp; CONNECT</div>
+      <h1 class="hero-title">SweetDevs Unity Hub</h1>
+      <p class="hero-subtitle">
+        A purple-and-pink showcase for playable Unity builds, archives, and creator releases.<br />
+        Explore community projects, share feedback, and connect with fellow developers.
+      </p>
+
+      <a class="discord-btn" href="https://discord.gg/M7nZTed4q" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+        </svg>
+        Join the Discord
+      </a>
+
+      <nav class="hero-nav" aria-label="Section navigation">
+        <a href="#projects">PROJECTS</a>
+        <span>•</span>
+        <a href="#community">COMMUNITY</a>
+        <span>•</span>
+        <a href="#templates">TEMPLATES</a>
+      </nav>
+
+      <div class="year-badge">2026 SWEETDEVS</div>
+    </section>
+
+    <!-- Projects Section -->
+    <section class="section" id="projects">
+      <div class="section-header">
+        <div class="section-kicker">FEATURED RELEASES</div>
+        <h2 class="section-title">Unity Projects</h2>
+      </div>
+      <div class="projects-grid" id="projects-container"></div>
+    </section>
+
+    <!-- Community Section -->
+    <section class="section" id="community">
+      <div class="section-header">
+        <div class="section-kicker">CONNECT &amp; COLLABORATE</div>
+        <h2 class="section-title">Community</h2>
+      </div>
+      <div class="cards-row">
+        <div class="info-card">
+          <h3>SweetDevs Discord Server</h3>
+          <p>
+            Join creators, playtesters, and Unity developers in our official server to share builds, get feedback, and stay updated on new releases.
+          </p>
+          <a class="btn-primary" href="https://discord.gg/M7nZTed4q" target="_blank" rel="noopener noreferrer">
+            Open Discord Invite
+          </a>
+        </div>
+        <div class="info-card">
+          <h3>Creator Credits &amp; Archives</h3>
+          <p>
+            Every project hosted on SweetDevs Unity Hub includes verified build status, engine version tags, and full credit to the original creator.
+          </p>
+          <span class="tag-pill">Verified Builds • Community Driven</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Templates Section -->
+    <section class="section" id="templates">
+      <div class="section-header">
+        <div class="section-kicker">RESOURCES &amp; BUILDS</div>
+        <h2 class="section-title">Templates</h2>
+      </div>
+      <div class="cards-row">
+        <div class="info-card">
+          <h3>Unity 6 WebGL Ready</h3>
+          <p>
+            Built with Unity 6000.x compatibility in mind. Enable Decompression Fallback in Publishing Settings when exporting WebGL builds for GitHub Pages.
+          </p>
+          <span class="tag-pill">Unity 6000.2.12+</span>
+        </div>
+        <div class="info-card">
+          <h3>Starter Assets &amp; Tools</h3>
+          <p>
+            Drop new Unity project packages, Drive archives, or WebGL folders directly into the hub configuration to publish updates in seconds.
+          </p>
+          <span class="tag-pill">GitHub Pages Ready</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    2026 SWEETDEVS • SWEETDEVS UNITY HUB
+  </footer>
+
+  <script>
+    const DISCORD_URL = "https://discord.gg/M7nZTed4q";
+
+    const PROJECTS = [
+      {
+        title: "Gilla-Old-Upd",
+        tagline: "TITLE MADE BY IRIS",
+        status: "🟢 Working",
+        credits: "@Iris",
+        includes: "Everything Is Working!",
+        unityVersion: "6000.2.12",
+        link: "https://drive.google.com/file/d/10xP5s1EtxyE3xA2w7BuqPvRgJ58-Oz3W/view?usp=sharing"
+      }
+    ];
+
+    function renderProjects() {
+      const container = document.getElementById("projects-container");
+      container.innerHTML = PROJECTS.map((project, index) => `
+        <article class="project-card">
+          <div class="project-top">
+            <div>
+              <h3 class="project-title">${project.title}</h3>
+              <div class="project-tagline">${project.tagline}</div>
+            </div>
+            <div class="status-pill">Status: ${project.status}</div>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta-box">
+              <div class="meta-label">Credits</div>
+              <div class="meta-value">${project.credits}</div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">Includes</div>
+              <div class="meta-value">${project.includes}</div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">Unity Version</div>
+              <div class="meta-value">${project.unityVersion}</div>
+            </div>
+          </div>
+
+          <div class="project-actions">
+            <a class="btn-primary" href="${project.link}" target="_blank" rel="noopener noreferrer">
+              🔗 Open Project Link
+            </a>
+            <button class="btn-secondary" type="button" onclick="copyProjectLink('${project.link}', this)">
+              Copy Drive Link
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function copyProjectLink(url, btn) {
+      navigator.clipboard.writeText(url).then(() => {
+        const original = btn.textContent;
+        btn.textContent = "✓ Copied!";
+        setTimeout(() => {
+          btn.textContent = original;
+        }, 2000);
+      });
+    }
+
+    renderProjects();
+
+    /* Purple & Pink Night Sky + Smooth Curved Comet Arcs (No Lightning) */
+    const canvas = document.getElementById("sky-canvas");
+    const ctx = canvas.getContext("2d");
+
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      initStars();
+    });
+
+    const STAR_COLORS = ["#ffffff", "#f5d0fe", "#f472b6", "#c084fc"];
+    let stars = [];
+    let comets = [];
+    let sparkles = [];
+
+    function initStars() {
+      const count = Math.min(180, Math.floor((width * height) / 8500));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 1.6 + 0.4,
+        alpha: Math.random() * 0.75 + 0.2,
+        speed: Math.random() * 0.015 + 0.004,
+        phase: Math.random() * Math.PI * 2,
+        color: STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)]
+      }));
+    }
+
+    function spawnComet() {
+      const startX = Math.random() * width * 0.85;
+      const startY = Math.random() * height * 0.35;
+      comets.push({
+        x: startX,
+        y: startY,
+        vx: 3.4 + Math.random() * 2.2,
+        vy: 1.4 + Math.random() * 1.1,
+        gravity: 0.016,
+        trail: [],
+        maxTrail: 36,
+        life: 0,
+        maxLife: 130 + Math.random() * 50
+      });
+    }
+
+    window.addEventListener("mousemove", (e) => {
+      if (Math.random() > 0.45) return;
+      sparkles.push({
+        x: e.clientX + (Math.random() - 0.5) * 10,
+        y: e.clientY + (Math.random() - 0.5) * 10,
+        vx: (Math.random() - 0.5) * 0.6,
+        vy: -0.4 - Math.random() * 0.6,
+        size: Math.random() * 2.4 + 1.1,
+        alpha: 0.9,
+        color: Math.random() > 0.5 ? "#f472b6" : "#c084fc"
+      });
+    });
+
+    initStars();
+    spawnComet();
+
+    let lastCometTime = 0;
+
+    function animate(time) {
+      ctx.clearRect(0, 0, width, height);
+
+      // Twinkling stars
+      for (const s of stars) {
+        const twinkle = 0.55 + 0.45 * Math.sin(time * s.speed + s.phase);
+        ctx.globalAlpha = s.alpha * twinkle;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Periodically spawn smooth curved comets
+      if (time - lastCometTime > 4200 && comets.length < 2) {
+        spawnComet();
+        lastCometTime = time;
+      }
+
+      for (let i = comets.length - 1; i >= 0; i--) {
+        const c = comets[i];
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += c.gravity;
+        c.life++;
+
+        c.trail.push({ x: c.x, y: c.y });
+        if (c.trail.length > c.maxTrail) c.trail.shift();
+
+        const fade = Math.max(0, 1 - c.life / c.maxLife);
+
+        for (let j = 1; j < c.trail.length; j++) {
+          const p0 = c.trail[j - 1];
+          const p1 = c.trail[j];
+          const ratio = j / c.trail.length;
+          ctx.globalAlpha = ratio * 0.55 * fade;
+          ctx.strokeStyle = ratio > 0.6 ? "#f472b6" : "#a855f7";
+          ctx.lineWidth = ratio * 2.6;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+
+        // Comet head
+        ctx.globalAlpha = 0.9 * fade;
+        ctx.fillStyle = "#fdf4ff";
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (c.life >= c.maxLife || c.x > width + 80 || c.y > height + 80) {
+          comets.splice(i, 1);
+        }
+      }
+
+      // Cursor sparkles
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const sp = sparkles[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.alpha -= 0.025;
+
+        if (sp.alpha <= 0) {
+          sparkles.splice(i, 1);
+          continue;
+        }
+
+        ctx.globalAlpha = sp.alpha;
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
